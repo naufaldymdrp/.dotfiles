@@ -2,12 +2,18 @@ local M = {
     {
         -- treesitter plugins placed here --
         "nvim-treesitter/nvim-treesitter",
-        dependencies = {
-            "windwp/nvim-ts-autotag",
-        },
-        config = function()
-            require("configs.nvim-treesitter-config")
+        branch = "main",
+        lazy = false, -- `main` does not support lazy-loading
+        build = function()
+            require("configs.nvim-treesitter-config").update()
         end,
+        config = function()
+            require("configs.nvim-treesitter-config").setup()
+        end,
+    },
+    {
+        "windwp/nvim-ts-autotag",
+        opts = {},
     },
     {
         "windwp/nvim-autopairs",
@@ -36,11 +42,18 @@ local M = {
                 { "mason-org/mason.nvim", opts = {} },
                 "neovim/nvim-lspconfig",
                 "nvimdev/lspsaga.nvim",
-                "hrsh7th/nvim-cmp",
-            config = function()
-                require("lsp")
-            end
-        }
+        },
+        config = function()
+            require("lsp")
+        end
+    },
+    {
+        "anomalyco/blood",
+        lazy = false,
+        config = function(plugin)
+            vim.opt.rtp:append(plugin.dir .. "/editors/nvim")
+            vim.cmd("runtime! ftdetect/blood.lua")
+        end,
     },
     {
         "simrat39/rust-tools.nvim",
@@ -51,7 +64,7 @@ local M = {
     },
     {
         "hrsh7th/nvim-cmp",
-        event = { "BufReadPost", "BufNewFile"},
+        event = { "InsertEnter", "CmdlineEnter" },
         config = function()
             require("configs/nvim-cmp-config")
         end,
@@ -100,6 +113,7 @@ local M = {
     {
         -- a blazing fast nvim statusbar written in Lua
         "nvim-lualine/lualine.nvim",
+        event = "VeryLazy",
         dependencies = {
             "folke/tokyonight.nvim"
         },
@@ -110,6 +124,7 @@ local M = {
     },
     {
         "nvim-telescope/telescope.nvim",
+        cmd = "Telescope",
         dependencies = {
             "nvim-lua/plenary.nvim"
         },
@@ -117,29 +132,35 @@ local M = {
     {
         "akinsho/toggleterm.nvim",
         version = "*",
+        cmd = {
+            "ToggleTerm", "ToggleTermToggleAll", "ToggleTermSetName",
+            "ToggleTermSendCurrentLine", "ToggleTermSendVisualLines", "ToggleTermSendVisualSelection",
+            "TermExec", "TermNew", "TermSelect",
+        },
         config = true,
         keymap = "term"
     },
     {
         "romgrk/barbar.nvim",
+        event = "VeryLazy",
         dependencies = {
             "nvim-tree/nvim-web-devicons"
         },
-    },
-    {
-        "nvim-tree/nvim-tree.lua",
-        keymap = "<leader>b",
-        dependencies = {
-            "nvim-tree/nvim-web-devicons"
-        },
-        main = "nvim-tree",
-        config = true,
     },
     {
         "lewis6991/gitsigns.nvim",
         event = { "BufReadPost", "BufNewFile"},
         main = "gitsigns",
-        config = true,
+        opts = {
+            current_line_blame = false,
+            current_line_blame_formatter = '<author>, <author_time:%Y-%m-%d> - <summary>',
+            current_line_blame_opts = {
+                delay = 400,
+                virt_text_pos = 'eol',
+            },
+            update_debounce = 1000,
+        },
+        config = true
     },
     {
         "folke/todo-comments.nvim",
@@ -149,7 +170,7 @@ local M = {
     },
     {
         "folke/trouble.nvim",
-        event = { "BufReadPost", "BufNewFile"},
+        cmd = "Trouble",
         dependencies = {
             "nvim-tree/nvim-web-devicons"
         },
@@ -159,6 +180,7 @@ local M = {
     },
     {
         'folke/which-key.nvim',
+        event = "VeryLazy",
         config = function()
             require('configs.which-key-config')
         end,
@@ -169,6 +191,36 @@ local M = {
         main = "ibl",
         opts = {},
     },
+    {
+        "nvim-tree/nvim-tree.lua",
+        cmd = {
+            "NvimTreeToggle", "NvimTreeOpen", "NvimTreeFocus",
+            "NvimTreeFindFile", "NvimTreeFindFileToggle",
+        },
+        init = function()
+            -- Opening a directory (`nvim .`, `:e dir`) loads nvim-tree instead of netrw.
+            vim.api.nvim_create_autocmd("BufEnter", {
+                nested = true,
+                callback = function(args)
+                    if package.loaded["nvim-tree"] then
+                        return true -- nvim-tree handles directories itself from now on
+                    end
+                    local name = vim.api.nvim_buf_get_name(args.buf)
+                    if vim.fn.isdirectory(name) == 1 then
+                        require("nvim-tree")
+                        require("nvim-tree.actions.tree.open").open_on_directory(name)
+                        return true
+                    end
+                end,
+            })
+        end,
+        opts = {
+            git = {
+                enable = true,
+                timeout = 2000, -- bump from default 400ms
+            },
+        }
+    }
 }
 
 return M

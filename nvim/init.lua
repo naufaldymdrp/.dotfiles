@@ -10,6 +10,8 @@ local fn = vim.fn -- built in functions
 -- let mapleader=","
 g.mapleader = ","
 
+g.editorconfig = false
+
 -- set line numbers on
 -- Vim: set number
 set.number = true

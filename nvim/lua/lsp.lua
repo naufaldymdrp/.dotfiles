@@ -51,3 +51,7 @@ vim.lsp.config("lua_ls", {
     }
   }
 })
+
+-- Ships with the Blood toolchain, so mason-lspconfig does not enable it.
+-- The config itself comes from nvim-lspconfig (lsp/blood.lua).
+vim.lsp.enable("blood")

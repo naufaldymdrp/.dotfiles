@@ -29,10 +29,10 @@ local mappings =
     { "<leader>lk",  function() lsp.buf.hover() end,                 desc = "Hover" },
     -- ------------------------------------------------------------------------
     { "<leader>t",   group = "Trouble plugin" },
-    { "<leader>tT",  "<CMD>TroubleToggle workspace_diagnostics<CR>", desc = "Trouble Info for Workspace Diagnostics" },
-    { "<leader>td",  "<CMD>TroubleToggle lsp_definitions<CR>",       desc = "Trouble Info for LSP Definitions" },
-    { "<leader>tr",  "<CMD>TroubleToggle lsp_references<CR>",        desc = "Trouble Info for LSP References" },
-    { "<leader>tt",  "<CMD>TroubleToggle document_diagnostics<CR>",  desc = "Trouble Info for Document Diagnostics" },
+    { "<leader>tT",  "<CMD>Trouble diagnostics toggle<CR>",          desc = "Trouble Info for Workspace Diagnostics" },
+    { "<leader>td",  "<CMD>Trouble lsp_definitions toggle<CR>",      desc = "Trouble Info for LSP Definitions" },
+    { "<leader>tr",  "<CMD>Trouble lsp_references toggle<CR>",       desc = "Trouble Info for LSP References" },
+    { "<leader>tt",  "<CMD>Trouble diagnostics toggle filter.buf=0<CR>", desc = "Trouble Info for Document Diagnostics" },
 }
 
 wk.add(mappings)
